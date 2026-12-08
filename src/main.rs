@@ -7,7 +7,7 @@ use serde::{Serialize, Deserialize};
 const RAW_WORD_FILE_NAME: &str = "common_words_50k.txt";
 const FEWEST_BIG_WORDS: usize = 2;
 const MOST_BIG_WORDS: usize = 10;
-const BIG_WORD_FILE_NAME: &str = "big_words.json";
+const BIG_WORD_FILE_NAME: &str = "compound_words.json";
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct SubWord {
