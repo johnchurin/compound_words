@@ -1,0 +1,8 @@
+[package]
+name = "compound_words"
+version = "2.1.0"
+edition = "2024"
+
+[dependencies]
+serde_json = "1.0.157"
+serde = { version = "1.0.229", features = ["derive"] }
