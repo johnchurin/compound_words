@@ -17,7 +17,7 @@ pub struct Hidden {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Entry {
-    hidden_words: Vec<Hidden>,
+    hidden: Vec<Hidden>,
 }
 fn find_big_words(raw_words: &BTreeSet<String>, sub_word: &str) -> Vec<String> {
     let mut results: Vec<String> = Vec::new();
@@ -54,8 +54,8 @@ pub fn find_sub_words(raw_words: &BTreeSet<String>) -> BTreeMap<String, Entry> {
             let compound_words = big_words.join(", ").replace("-", sub_word);
             let sub_word = Hidden { stem_word: sub_word.to_string(), compound_words: compound_words};
             sub_word_map.entry(key)
-                .and_modify(|e|e.hidden_words.push(sub_word.clone()))
-                .or_insert(Entry{ hidden_words: vec![sub_word.clone()]});
+                .and_modify(|e|e.hidden.push(sub_word.clone()))
+                .or_insert(Entry{ hidden: vec![sub_word.clone()]});
         }
     }
     sub_word_map
@@ -66,7 +66,7 @@ fn load_raw_words() -> BTreeSet<String> {
     println!("Reading file {}", RAW_WORD_FILE_NAME);
     let regular_words = fs::read_to_string(RAW_WORD_FILE_NAME).expect("File not found");
     for regular_word in regular_words.lines() {
-        raw_words.insert(regular_word.to_string());
+        raw_words.insert(regular_word.to_uppercase());
         word_count += 1;
     }
     println!("{} words loaded", word_count);
@@ -94,7 +94,7 @@ fn load_raw_words() -> BTreeSet<String> {
 fn summarize_little_words(big_words: &BTreeMap<String,Entry>) {
     let mut little_words: BTreeSet<String> = BTreeSet::new();
     for entry in big_words.values() {
-        for subword in &entry.hidden_words {
+        for subword in &entry.hidden {
             little_words.insert(subword.stem_word.clone());
         }
     }
@@ -106,7 +106,9 @@ fn summarize_little_words(big_words: &BTreeMap<String,Entry>) {
     }
     writer.flush().expect("Error flushing output");
 }
+
 fn write_json(link_map: &BTreeMap<String, Entry>) -> io::Result<()> {
+    println!("Writing entries to file {}", BIG_WORD_FILE_NAME);
     let file = File::create(BIG_WORD_FILE_NAME).expect("Unable to open output file");
     let mut writer = BufWriter::new(file);
     writer.flush().expect("Error flushing output");
@@ -117,7 +119,6 @@ fn write_json(link_map: &BTreeMap<String, Entry>) -> io::Result<()> {
 fn main() -> io::Result<()> {
     let raw_words = load_raw_words();
     let link_map = find_sub_words(&raw_words);
-    println!("Writing file {}", BIG_WORD_FILE_NAME);
     write_json(&link_map)?;
     summarize_little_words(&link_map);
     // summarize_compound_words(&link_map);
